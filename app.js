@@ -37,8 +37,8 @@
     const str = String(url).trim();
     if (!str) return "images/APT.png";
 
-    // Hỗ trợ link chia sẻ Google Drive
-    const driveRegex = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=))([a-zA-Z0-9_-]+)/;
+    // Hỗ trợ link chia sẻ Google Drive (file/d/..., open?id=..., uc?id=...)
+    const driveRegex = /(?:drive\.google\.com\/(?:file\/d\/|(?:uc|open)\?.*id=))([a-zA-Z0-9_-]+)/;
     const match = str.match(driveRegex);
     if (match && match[1]) {
       return `https://lh3.googleusercontent.com/d/${match[1]}`;
