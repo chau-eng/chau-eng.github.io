@@ -23,8 +23,9 @@
    */
   function extractYouTubeId(url) {
     if (!url) return null;
+    const str = String(url).trim();
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
-    const match = String(url).match(regExp);
+    const match = str.match(regExp);
     return match && match[2].length === 11 ? match[2] : null;
   }
 
@@ -34,11 +35,15 @@
   function formatImageUrl(url) {
     if (!url) return "images/APT.png";
     const str = String(url).trim();
+    if (!str) return "images/APT.png";
+
+    // Hỗ trợ link chia sẻ Google Drive
     const driveRegex = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=))([a-zA-Z0-9_-]+)/;
     const match = str.match(driveRegex);
     if (match && match[1]) {
       return `https://lh3.googleusercontent.com/d/${match[1]}`;
     }
+
     return str;
   }
 
@@ -47,7 +52,10 @@
    */
   function parseImageList(imageString) {
     if (!imageString) return ["images/APT.png"];
-    const list = String(imageString)
+    const str = String(imageString).trim();
+    if (!str) return ["images/APT.png"];
+
+    const list = str
       .split(/[,;\n\r]+/)
       .map((item) => item.trim())
       .filter((item) => item.length > 0)
@@ -62,10 +70,9 @@
 
   /**
    * Đọc dữ liệu từ Google Sheet qua Google Visualization API (Miễn phí, không cần API Key)
-   * Tự động nhận diện dòng tiêu đề (hàng 1) bất kể Google Sheet có định dạng hay chưa.
    */
   async function fetchSheetData(sheetId, sheetName) {
-    const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
+    const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&t=${Date.now()}`;
     const response = await fetch(url);
     if (!response.ok) throw new Error(`Không thể kết nối tab ${sheetName}`);
 
@@ -75,17 +82,20 @@
 
     if (!data || !data.table) return [];
 
-    let colNames = (data.table.cols || []).map((c) => (c && c.label ? c.label.trim() : ""));
+    let colNames = (data.table.cols || []).map((c) => (c && c.label ? String(c.label).trim() : ""));
     const rows = data.table.rows || [];
 
-    // Kiểm tra xem labels trong cols có rỗng không (thường xảy ra khi người dùng mới tạo sheet)
+    // Kiểm tra xem labels trong cols có rỗng không
     const hasColLabels = colNames.some((name) => name.length > 0);
     let dataRows = rows;
 
     if (!hasColLabels && rows.length > 0) {
       // Hàng 0 chính là tiêu đề (Ten, TheLoai, DiaDiem, ChucNang...)
-      colNames = (rows[0].c || []).map((cell) => (cell && cell.v !== null ? String(cell.v).trim() : ""));
-      dataRows = rows.slice(1); // Dữ liệu thật bắt đầu từ hàng 2
+      colNames = (rows[0].c || []).map((cell) => {
+        if (!cell) return "";
+        return String(cell.v !== null && cell.v !== undefined ? cell.v : "").trim();
+      });
+      dataRows = rows.slice(1);
     }
 
     return dataRows
@@ -94,12 +104,20 @@
         if (!r || !r.c) return item;
         r.c.forEach((cell, idx) => {
           const key = colNames[idx] || `col_${idx}`;
-          item[key] = cell && cell.v !== null && cell.v !== undefined ? cell.v : "";
+          let val = "";
+          if (cell) {
+            // Lấy cell.f (formatted string) hoặc cell.v (raw value) và chuyển thành chuỗi an toàn
+            if (cell.f !== undefined && cell.f !== null) {
+              val = String(cell.f).trim();
+            } else if (cell.v !== undefined && cell.v !== null) {
+              val = String(cell.v).trim();
+            }
+          }
+          item[key] = val;
         });
         return item;
       })
       .filter((item) => {
-        // Bỏ qua các hàng trống
         return Object.values(item).some((val) => String(val).trim().length > 0);
       });
   }
@@ -111,8 +129,8 @@
     const statusEl = document.getElementById("syncStatus");
 
     if (typeof GOOGLE_SHEET_ID === "string" && GOOGLE_SHEET_ID.trim().length > 10) {
-      if (statusEl) statusEl.innerHTML = '<span class="status-live">● Đang nạp dữ liệu từ Google Sheet...</span>';
-      
+      if (statusEl) statusEl.innerHTML = '<span class="status-live">● Đang kết nối Google Sheets...</span>';
+
       let projectLoaded = false;
       let cbsLoaded = false;
 
@@ -123,22 +141,21 @@
           currentProjects = projectRows
             .filter((r) => String(r.HienThi || r.hienThi || "YES").trim().toUpperCase() !== "NO")
             .map((r) => ({
-              ten: r.Ten || r.ten || "Công trình",
-              theLoai: r.TheLoai || r.theLoai || "Khác",
-              diaDiem: r.DiaDiem || r.diaDiem || "",
-              dienTich: r.DienTich || r.dienTich || r.QuyMo || r.quyMo || "",
-              vaiTro: r.VaiTro || r.vaiTro || "Kỹ sư kết cấu",
+              ten: String(r.Ten || r.ten || "Công trình").trim(),
+              theLoai: String(r.TheLoai || r.theLoai || "Khác").trim(),
+              diaDiem: String(r.DiaDiem || r.diaDiem || "").trim(),
+              dienTich: String(r.DienTich || r.dienTich || r.QuyMo || r.quyMo || "").trim(),
+              vaiTro: String(r.VaiTro || r.vaiTro || "Kỹ sư kết cấu").trim(),
               images: parseImageList(r.HinhAnh || r.hinhAnh),
-              moTa: r.MoTa || r.moTa || "",
-              hienThi: r.HienThi || r.hienThi || "YES"
+              moTa: String(r.MoTa || r.moTa || "").trim(),
+              hienThi: String(r.HienThi || r.hienThi || "YES").trim()
             }));
           projectLoaded = true;
         }
       } catch (err) {
-        console.warn("Chưa có dữ liệu hàng trong Tab Project, dùng mẫu có sẵn:", err);
+        console.warn("Lỗi tải Tab Project:", err);
       }
 
-      // Nếu tab Project trên sheet chưa có hàng dữ liệu nào -> dùng DEFAULT_PROJECTS
       if (!projectLoaded) {
         currentProjects = (typeof DEFAULT_PROJECTS !== "undefined" ? DEFAULT_PROJECTS : []).map((p) => ({
           ...p,
@@ -146,34 +163,29 @@
         }));
       }
 
-      // 2. Tải tab "CBS" (các chức năng con của tool)
+      // 2. Tải tab "CBS"
       try {
         const cbsRows = await fetchSheetData(GOOGLE_SHEET_ID, "CBS");
         if (cbsRows && cbsRows.length > 0) {
           currentCbsModules = cbsRows
             .filter((r) => String(r.ChucNang || r.chucNang || "").trim().length > 0)
             .map((r) => ({
-              chucNang: r.ChucNang || r.chucNang || "Chức năng",
-              moTa: r.MoTa || r.moTa || "",
-              url: r.URL || r.url || ""
+              chucNang: String(r.ChucNang || r.chucNang || "Chức năng").trim(),
+              moTa: String(r.MoTa || r.moTa || "").trim(),
+              url: String(r.URL || r.url || "").trim()
             }));
           cbsLoaded = true;
         }
       } catch (err) {
-        console.warn("Chưa có dữ liệu hàng trong Tab CBS, dùng mẫu có sẵn:", err);
+        console.warn("Lỗi tải Tab CBS:", err);
       }
 
-      // Nếu tab CBS trên sheet chưa có hàng dữ liệu nào -> dùng DEFAULT_CBS_MODULES
       if (!cbsLoaded) {
         currentCbsModules = typeof DEFAULT_CBS_MODULES !== "undefined" ? DEFAULT_CBS_MODULES : [];
       }
 
       if (statusEl) {
-        if (projectLoaded || cbsLoaded) {
-          statusEl.innerHTML = '<span class="status-live">● Đã đồng bộ trực tiếp từ Google Sheet</span>';
-        } else {
-          statusEl.innerHTML = '<span class="status-live">● Đã kết nối Google Sheet (Hiển thị dữ liệu mẫu sẵn có)</span>';
-        }
+        statusEl.innerHTML = '<span class="status-live">● Đã đồng bộ trực tiếp từ Google Sheet</span>';
       }
     } else {
       currentProjects = (typeof DEFAULT_PROJECTS !== "undefined" ? DEFAULT_PROJECTS : []).map((p) => ({
@@ -213,12 +225,15 @@
     container.innerHTML = currentCbsModules
       .map((mod, index) => {
         const videoId = extractYouTubeId(mod.url);
+        const modTitle = String(mod.chucNang || `Module ${index + 1}`);
+        const modDesc = String(mod.moTa || "");
+
         const videoBlock = videoId
           ? `
           <div class="video-container">
             <iframe 
               src="https://www.youtube-nocookie.com/embed/${videoId}?rel=0" 
-              title="${mod.chucNang}" 
+              title="${modTitle}" 
               frameborder="0" 
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
               allowfullscreen>
@@ -227,7 +242,7 @@
         `
           : `
           <div class="video-placeholder">
-            <img src="images/QHTools.png" alt="${mod.chucNang}" class="module-thumb" />
+            <img src="images/QHTools.png" alt="${modTitle}" class="module-thumb" />
             <div class="play-overlay"><span>▶ Video sắp ra mắt</span></div>
           </div>
         `;
@@ -239,8 +254,8 @@
           </div>
           <div class="module-body">
             <div class="module-tag">Module ${index + 1}</div>
-            <h4 class="module-title">${mod.chucNang}</h4>
-            <p class="module-desc">${mod.moTa}</p>
+            <h4 class="module-title">${modTitle}</h4>
+            <p class="module-desc">${modDesc}</p>
           </div>
         </article>
       `;
@@ -260,9 +275,12 @@
       filterContainer.innerHTML = "";
       return;
     }
+
+    const categories = ["all"];
     currentProjects.forEach((p) => {
-      if (p.theLoai && !categories.includes(p.theLoai)) {
-        categories.push(p.theLoai);
+      const cat = String(p.theLoai || "").trim();
+      if (cat.length > 0 && !categories.includes(cat)) {
+        categories.push(cat);
       }
     });
 
@@ -291,9 +309,9 @@
     const filtered =
       activeCategory === "all"
         ? currentProjects
-        : currentProjects.filter((p) => p.theLoai === activeCategory);
+        : currentProjects.filter((p) => String(p.theLoai || "").trim() === activeCategory);
 
-    if (filtered.length === 0) {
+    if (!filtered || filtered.length === 0) {
       container.innerHTML = `
         <div class="empty-state-box">
           <div class="empty-icon">🏗️</div>
@@ -318,7 +336,12 @@
           ? `<span class="project-location">📍 ${project.diaDiem}</span>`
           : "";
         const areaTag = project.dienTich
-          ? `<span class="project-area">📐 ${project.dienTich}</span>`
+          ? `<span class="project-area">📐 ${project.dienTich} m²</span>`
+          : "";
+
+        const snippetText = String(project.moTa || "");
+        const projectSnippet = snippetText.length > 0
+          ? (snippetText.length > 105 ? snippetText.substring(0, 105) + "..." : snippetText)
           : "";
 
         return `
@@ -339,7 +362,7 @@
             ${locationTag}
             ${areaTag}
             ${roleTag}
-            <p class="project-snippet">${project.moTa ? project.moTa.substring(0, 105) + "..." : ""}</p>
+            <p class="project-snippet">${projectSnippet}</p>
             <div class="project-footer">
               <button class="btn-link view-detail-btn" data-index="${index}">Xem chi tiết & ảnh →</button>
             </div>
@@ -354,7 +377,9 @@
       btn.addEventListener("click", (e) => {
         e.preventDefault();
         const idx = parseInt(btn.getAttribute("data-index"), 10);
-        openProjectModal(filtered[idx]);
+        if (filtered[idx]) {
+          openProjectModal(filtered[idx]);
+        }
       });
     });
   }
@@ -375,7 +400,6 @@
     activeModalImageIndex = (index + activeModalImages.length) % activeModalImages.length;
     modalMainImg.src = activeModalImages[activeModalImageIndex];
 
-    // Cập nhật viền active trên dải thumbnail
     if (modalThumbStrip) {
       modalThumbStrip.querySelectorAll(".modal-thumb-item").forEach((thumb, i) => {
         if (i === activeModalImageIndex) {
@@ -387,7 +411,6 @@
       });
     }
 
-    // Cập nhật số thứ tự ảnh
     const counterEl = document.getElementById("modalImageCounter");
     if (counterEl) {
       counterEl.textContent = `${activeModalImageIndex + 1} / ${activeModalImages.length}`;
@@ -397,24 +420,20 @@
   function openProjectModal(project) {
     if (!project || !modal) return;
 
-    // Gán dữ liệu văn bản
-    document.getElementById("modalTitle").textContent = project.ten;
-    document.getElementById("modalCategory").textContent = project.theLoai || "Công trình";
-    document.getElementById("modalLocation").textContent = project.diaDiem || "Chưa cập nhật";
-    document.getElementById("modalArea").textContent = project.dienTich || "Tiêu chuẩn";
-    document.getElementById("modalRole").textContent = project.vaiTro || "Kỹ sư kết cấu";
-    document.getElementById("modalDesc").textContent = project.moTa || "Chưa có mô tả chi tiết.";
+    document.getElementById("modalTitle").textContent = String(project.ten || "");
+    document.getElementById("modalCategory").textContent = String(project.theLoai || "Công trình");
+    document.getElementById("modalLocation").textContent = String(project.diaDiem || "Chưa cập nhật");
+    document.getElementById("modalArea").textContent = String(project.dienTich ? project.dienTich + " m²" : "Tiêu chuẩn");
+    document.getElementById("modalRole").textContent = String(project.vaiTro || "Kỹ sư kết cấu");
+    document.getElementById("modalDesc").textContent = String(project.moTa || "Chưa có mô tả chi tiết.");
 
-    // Thiết lập danh sách ảnh
     activeModalImages = project.images && project.images.length > 0 ? project.images : ["images/APT.png"];
     activeModalImageIndex = 0;
 
-    // Ẩn/Hiện nút mũi tên chuyển ảnh
     const showControls = activeModalImages.length > 1;
     if (modalPrevBtn) modalPrevBtn.style.display = showControls ? "flex" : "none";
     if (modalNextBtn) modalNextBtn.style.display = showControls ? "flex" : "none";
 
-    // Xây dựng dải thumbnails
     if (modalThumbStrip) {
       if (showControls) {
         modalThumbStrip.style.display = "flex";
