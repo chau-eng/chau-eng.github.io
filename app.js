@@ -216,7 +216,7 @@
         <div class="empty-state-box">
           <div class="empty-icon">📺</div>
           <h4>Chưa có video chức năng nào</h4>
-          <p class="muted">Các chức năng con và video demo YouTube sẽ tự động xuất hiện tại đây ngay khi bạn thêm dữ liệu vào Tab <strong>CBS</strong> trên Google Sheet.</p>
+          <p class="muted">Các video hướng dẫn chức năng sẽ sớm được cập nhật tại đây.</p>
         </div>
       `;
       return;
@@ -315,7 +315,7 @@
         <div class="empty-state-box">
           <div class="empty-icon">🏗️</div>
           <h4>Chưa có công trình nào</h4>
-          <p class="muted">Các công trình và hình ảnh sẽ tự động xuất hiện tại đây ngay khi bạn thêm dữ liệu vào Tab <strong>Project</strong> trên Google Sheet.</p>
+          <p class="muted">Danh sách công trình và hình ảnh sẽ sớm được cập nhật tại đây.</p>
         </div>
       `;
       return;
