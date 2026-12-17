@@ -242,7 +242,6 @@
         `
           : `
           <div class="video-placeholder">
-            <img src="images/QHTools.png" alt="${modTitle}" class="module-thumb" />
             <div class="play-overlay"><span>▶ Video sắp ra mắt</span></div>
           </div>
         `;
