@@ -22,21 +22,6 @@
   --shadow-lg: 0 20px 35px -8px rgba(15, 23, 42, 0.15);
 }
 
-body.dark {
-  --bg: #090d16;
-  --card: #111827;
-  --card-subtle: #1f2937;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --border: rgba(255, 255, 255, 0.12);
-  --accent: #3b82f6;
-  --accent-hover: #60a5fa;
-  --accent-light: rgba(59, 130, 246, 0.15);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 20px 35px -8px rgba(0, 0, 0, 0.7);
-}
-
 * {
   box-sizing: border-box;
 }
@@ -245,6 +230,11 @@ h1 {
 .btn-sm {
   padding: 6px 12px;
   font-size: 0.85rem;
+}
+
+.lang-btn {
+  white-space: nowrap;
+  gap: 6px;
 }
 
 .btn-link {

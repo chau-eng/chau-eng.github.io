@@ -9,10 +9,181 @@
   let currentProjects = [];
   let currentCbsModules = [];
   let activeCategory = "all";
+  let currentLang = localStorage.getItem("cbs_portfolio_lang") === "en" ? "en" : "vi";
 
   // State cho Modal xem ảnh (hỗ trợ nhiều ảnh dạng Gallery/Slider)
   let activeModalImages = [];
   let activeModalImageIndex = 0;
+
+  // ==========================================
+  // 0. ĐA NGÔN NGỮ (TIẾNG VIỆT / ENGLISH)
+  // ==========================================
+
+  const TRANSLATIONS = {
+    vi: {
+      pageTitle: "Huỳnh Lê Bá Châu | Kỹ Sư Kết Cấu & Portfolio",
+      langBtnText: "🌐 English",
+      langBtnTitle: "Switch to English",
+      navAbout: "Giới thiệu",
+      navTools: "Phần mềm CBS",
+      navProjects: "Dự án công trình",
+      navContact: "Liên hệ",
+      heroGreeting: 'Xin chào, mình là <span class="accent">Bá Châu</span>',
+      heroSubtitle: 'Kỹ sư Thiết kế Kết cấu chuyên nghiệp & Nhà phát triển công cụ tự động hóa tính toán xây dựng <strong>CBS</strong>.',
+      profileWorkplace: '🏛️ <strong>Đơn vị công tác:</strong> Kỹ sư kết cấu tại TWT Viet Nam',
+      profileEducation: '🎓 <strong>Học vấn:</strong> Trường Đại Học Kiến Trúc TP. Hồ Chí Minh',
+      profileProgramming: '💻 <strong>Thế mạnh lập trình:</strong> Python',
+      profileExpertise: '⚡ <strong>Chuyên môn:</strong> Nhà cao tầng, nhà xưởng kết cấu thép, Giải pháp tự động hóa thiết kế kết cấu.',
+      btnExploreCbs: "Khám phá phần mềm CBS ↓",
+      btnViewProjects: "Xem dự án công trình",
+      btnZaloHero: "Chat Zalo: 0856957594",
+      toolsTag: "Bộ Công Cụ Tự Động Hóa",
+      toolsTitle: "Phần mềm CBS & Video Hướng Dẫn",
+      toolsSub: "Giải pháp toàn diện tối ưu hóa quy trình thiết kế, trích xuất dữ liệu mô hình và tính toán cốt thép theo TCVN.",
+      cbsSubTitle: "Video Hướng Dẫn Từng Chức Năng Con",
+      cbsSubDesc: "Mỗi chức năng con đi kèm video demo chi tiết nhúng trực tiếp từ YouTube.",
+      projectsTag: "Kinh Nghiệm Thực Tế",
+      projectsTitle: "Dự án & Công trình đã thực hiện",
+      projectsSub: "Các công trình thiết kế và kiểm định kết cấu thực tế đã thực hiện.",
+      contactTag: "Kết Nối & Hợp Tác",
+      contactTitle: "Thông tin liên hệ",
+      contactSub: "Rất hân hạnh được kết nối, trao đổi chuyên môn về kết cấu hoặc hợp tác phát triển công cụ kỹ thuật.",
+      contactZaloCta: "Nhắn tin Zalo ngay →",
+      contactEmailCta: "Gửi thư điện tử →",
+      contactLocationTitle: "Địa bàn làm việc",
+      contactLocationVal: "TP. Hồ Chí Minh & Toàn quốc",
+      contactLocationCta: "Thiết kế & Kiểm định",
+      contactQrTitle: "QR Zalo",
+      contactQrDesc: "Quét mã kết nối nhanh",
+      contactQrCta: "Mở Zalo trực tiếp →",
+      footerName: "Huỳnh Lê Bá Châu",
+      footerBackTop: "Lên đầu trang ↑",
+      modalLocationLabel: "📍 Địa điểm:",
+      modalAreaLabel: "📏 Quy mô / Diện tích:",
+      modalDescTitle: "Chi tiết công việc & giải pháp kết cấu:",
+      modalZaloCta: "Trao đổi về dự án này qua Zalo →",
+      modalCloseAria: "Đóng",
+      modalPrevAria: "Ảnh trước",
+      modalNextAria: "Ảnh kế tiếp",
+      cbsEmptyTitle: "Chưa có video chức năng nào",
+      cbsEmptyDesc: "Các video hướng dẫn chức năng sẽ sớm được cập nhật tại đây.",
+      videoComingSoon: "▶ Video sắp ra mắt",
+      allProjects: "Tất cả công trình",
+      projectsEmptyTitle: "Chưa có công trình nào",
+      projectsEmptyDesc: "Danh sách công trình và hình ảnh sẽ sớm được cập nhật tại đây.",
+      photoUnit: "ảnh",
+      viewDetailBtn: "Xem chi tiết & ảnh →",
+      defaultProjectCategory: "Dự án",
+      defaultProjectType: "Công trình",
+      defaultRole: "Kỹ sư kết cấu",
+      notUpdated: "Chưa cập nhật",
+      standardArea: "Tiêu chuẩn",
+      noDesc: "Chưa có mô tả chi tiết."
+    },
+    en: {
+      pageTitle: "Huynh Le Ba Chau | Structural Engineer & Portfolio",
+      langBtnText: "🌐 Tiếng Việt",
+      langBtnTitle: "Chuyển sang Tiếng Việt",
+      navAbout: "About",
+      navTools: "CBS Software",
+      navProjects: "Projects",
+      navContact: "Contact",
+      heroGreeting: 'Hello, I\'m <span class="accent">Ba Chau</span>',
+      heroSubtitle: 'Professional Structural Design Engineer & Developer of <strong>CBS</strong> structural design automation tools.',
+      profileWorkplace: '🏛️ <strong>Workplace:</strong> Structural Engineer at TWT Viet Nam',
+      profileEducation: '🎓 <strong>Education:</strong> Ho Chi Minh City University of Architecture',
+      profileProgramming: '💻 <strong>Programming:</strong> Python',
+      profileExpertise: '⚡ <strong>Expertise:</strong> High-rise buildings, steel structure factories, and structural design automation solutions.',
+      btnExploreCbs: "Explore CBS Software ↓",
+      btnViewProjects: "View Projects",
+      btnZaloHero: "Zalo Chat: 0856957594",
+      toolsTag: "Automation Toolkit",
+      toolsTitle: "CBS Software & Video Tutorials",
+      toolsSub: "A comprehensive solution to optimize design workflows, extract structural model data, and automate reinforcement calculations.",
+      cbsSubTitle: "Feature Tutorial Videos",
+      cbsSubDesc: "Each feature comes with a detailed demo video embedded directly from YouTube.",
+      projectsTag: "Practical Experience",
+      projectsTitle: "Completed Projects",
+      projectsSub: "Real-world structural design and assessment projects completed.",
+      contactTag: "Connect & Collaborate",
+      contactTitle: "Contact Information",
+      contactSub: "Happy to connect, discuss structural engineering, or collaborate on engineering automation tools.",
+      contactZaloCta: "Message on Zalo →",
+      contactEmailCta: "Send an Email →",
+      contactLocationTitle: "Work Location",
+      contactLocationVal: "Ho Chi Minh City & Nationwide",
+      contactLocationCta: "Design & Assessment",
+      contactQrTitle: "Zalo QR",
+      contactQrDesc: "Scan to connect quickly",
+      contactQrCta: "Open Zalo directly →",
+      footerName: "Huynh Le Ba Chau",
+      footerBackTop: "Back to top ↑",
+      modalLocationLabel: "📍 Location:",
+      modalAreaLabel: "📏 Scale / Area:",
+      modalDescTitle: "Scope of work & structural solutions:",
+      modalZaloCta: "Discuss this project via Zalo →",
+      modalCloseAria: "Close",
+      modalPrevAria: "Previous image",
+      modalNextAria: "Next image",
+      cbsEmptyTitle: "No tutorial videos yet",
+      cbsEmptyDesc: "Feature tutorial videos will be updated here soon.",
+      videoComingSoon: "▶ Video coming soon",
+      allProjects: "All Projects",
+      projectsEmptyTitle: "No projects yet",
+      projectsEmptyDesc: "Projects and photos will be updated here soon.",
+      photoUnit: "photos",
+      viewDetailBtn: "View details & photos →",
+      defaultProjectCategory: "Project",
+      defaultProjectType: "Project",
+      defaultRole: "Structural Engineer",
+      notUpdated: "Not updated",
+      standardArea: "Standard",
+      noDesc: "No detailed description available."
+    }
+  };
+
+  const CATEGORY_EN_MAP = {
+    "nhà ở": "Residential",
+    "chung cư": "Apartment",
+    "công cộng": "Public",
+    "cải tạo": "Renovation",
+    "khác": "Other",
+    "nhà xưởng": "Industrial / Factory",
+    "kiểm định": "Assessment",
+    "biệt thự": "Villa",
+    "văn phòng": "Office"
+  };
+
+  const ROLE_EN_MAP = {
+    "kỹ sư kết cấu": "Structural Engineer",
+    "chủ trì thiết kế kết cấu": "Lead Structural Engineer",
+    "thiết kế kết cấu": "Structural Design",
+    "kỹ sư thiết kế kết cấu": "Structural Design Engineer",
+    "kỹ sư kiểm định": "Structural Assessment Engineer",
+    "kiểm định": "Structural Assessment"
+  };
+
+  function t(key) {
+    return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.vi[key] || "";
+  }
+
+  function translateCategory(cat) {
+    const raw = String(cat || "").trim();
+    if (!raw) return t("defaultProjectCategory");
+    if (currentLang === "en") {
+      return CATEGORY_EN_MAP[raw.toLowerCase()] || raw;
+    }
+    return raw;
+  }
+
+  function translateRole(role) {
+    const raw = String(role || "").trim();
+    if (!raw) return t("defaultRole");
+    if (currentLang === "en") {
+      return ROLE_EN_MAP[raw.toLowerCase()] || raw;
+    }
+    return raw;
+  }
 
   // ==========================================
   // 1. TIỆN ÍCH XỬ LÝ LINK ẢNH & VIDEO YOUTUBE
@@ -142,10 +313,10 @@
             .filter((r) => String(r.HienThi || r.hienThi || "YES").trim().toUpperCase() !== "NO")
             .map((r) => ({
               ten: String(r.Ten || r.ten || "Công trình").trim(),
-              theLoai: String(r.TheLoai || r.theLoai || "Khác").trim(),
+              theLoai: String(r.TheLoai || r.theLoai || "").trim(),
               diaDiem: String(r.DiaDiem || r.diaDiem || "").trim(),
               dienTich: String(r.DienTich || r.dienTich || r.QuyMo || r.quyMo || "").trim(),
-              vaiTro: String(r.VaiTro || r.vaiTro || "Kỹ sư kết cấu").trim(),
+              vaiTro: String(r.VaiTro || r.vaiTro || "").trim(),
               images: parseImageList(r.HinhAnh || r.hinhAnh),
               moTa: String(r.MoTa || r.moTa || "").trim(),
               hienThi: String(r.HienThi || r.hienThi || "YES").trim()
@@ -215,8 +386,8 @@
       container.innerHTML = `
         <div class="empty-state-box">
           <div class="empty-icon">📺</div>
-          <h4>Chưa có video chức năng nào</h4>
-          <p class="muted">Các video hướng dẫn chức năng sẽ sớm được cập nhật tại đây.</p>
+          <h4>${t("cbsEmptyTitle")}</h4>
+          <p class="muted">${t("cbsEmptyDesc")}</p>
         </div>
       `;
       return;
@@ -242,7 +413,7 @@
         `
           : `
           <div class="video-placeholder">
-            <div class="play-overlay"><span>▶ Video sắp ra mắt</span></div>
+            <div class="play-overlay"><span>${t("videoComingSoon")}</span></div>
           </div>
         `;
 
@@ -285,7 +456,7 @@
 
     filterContainer.innerHTML = categories
       .map((cat) => {
-        const label = cat === "all" ? "Tất cả công trình" : cat;
+        const label = cat === "all" ? t("allProjects") : translateCategory(cat);
         const activeClass = cat === activeCategory ? "active" : "";
         return `<button class="filter-btn ${activeClass}" data-category="${cat}">${label}</button>`;
       })
@@ -314,8 +485,8 @@
       container.innerHTML = `
         <div class="empty-state-box">
           <div class="empty-icon">🏗️</div>
-          <h4>Chưa có công trình nào</h4>
-          <p class="muted">Danh sách công trình và hình ảnh sẽ sớm được cập nhật tại đây.</p>
+          <h4>${t("projectsEmptyTitle")}</h4>
+          <p class="muted">${t("projectsEmptyDesc")}</p>
         </div>
       `;
       return;
@@ -326,10 +497,11 @@
         const coverImage = project.images && project.images[0] ? project.images[0] : "images/APT.png";
         const imageCountBadge =
           project.images && project.images.length > 1
-            ? `<span class="badge image-count-badge">📷 ${project.images.length} ảnh</span>`
+            ? `<span class="badge image-count-badge">📷 ${project.images.length} ${t("photoUnit")}</span>`
             : "";
+        const displayRole = translateRole(project.vaiTro);
         const roleTag = project.vaiTro
-          ? `<span class="project-role-tag">👤 ${project.vaiTro}</span>`
+          ? `<span class="project-role-tag">👤 ${displayRole}</span>`
           : "";
         const locationTag = project.diaDiem
           ? `<span class="project-location">📍 ${project.diaDiem}</span>`
@@ -353,7 +525,7 @@
               loading="lazy"
               onerror="this.src='images/APT.png'"
             />
-            <span class="badge category-tag">${project.theLoai || "Dự án"}</span>
+            <span class="badge category-tag">${project.theLoai ? translateCategory(project.theLoai) : t("defaultProjectCategory")}</span>
             ${imageCountBadge}
           </div>
           <div class="project-body">
@@ -363,7 +535,7 @@
             ${roleTag}
             <p class="project-snippet">${projectSnippet}</p>
             <div class="project-footer">
-              <button class="btn-link view-detail-btn" data-index="${index}">Xem chi tiết & ảnh →</button>
+              <button class="btn-link view-detail-btn" data-index="${index}">${t("viewDetailBtn")}</button>
             </div>
           </div>
         </article>
@@ -420,11 +592,11 @@
     if (!project || !modal) return;
 
     document.getElementById("modalTitle").textContent = String(project.ten || "");
-    document.getElementById("modalCategory").textContent = String(project.theLoai || "Công trình");
-    document.getElementById("modalLocation").textContent = String(project.diaDiem || "Chưa cập nhật");
-    document.getElementById("modalArea").textContent = String(project.dienTich ? project.dienTich + " m²" : "Tiêu chuẩn");
-    document.getElementById("modalRole").textContent = String(project.vaiTro || "Kỹ sư kết cấu");
-    document.getElementById("modalDesc").textContent = String(project.moTa || "Chưa có mô tả chi tiết.");
+    document.getElementById("modalCategory").textContent = project.theLoai ? translateCategory(project.theLoai) : t("defaultProjectType");
+    document.getElementById("modalLocation").textContent = String(project.diaDiem || t("notUpdated"));
+    document.getElementById("modalArea").textContent = String(project.dienTich ? project.dienTich + " m²" : t("standardArea"));
+    document.getElementById("modalRole").textContent = translateRole(project.vaiTro);
+    document.getElementById("modalDesc").textContent = String(project.moTa || t("noDesc"));
 
     activeModalImages = project.images && project.images.length > 0 ? project.images : ["images/APT.png"];
     activeModalImageIndex = 0;
@@ -503,23 +675,46 @@
   });
 
   // ==========================================
-  // 6. GIAO DIỆN SÁNG / TỐI (DARK MODE)
+  // 6. CHUYỂN ĐỔI NGÔN NGỮ (TIẾNG VIỆT / ENGLISH)
   // ==========================================
 
-  const themeBtn = document.getElementById("themeBtn");
-  const savedTheme = localStorage.getItem("cbs_portfolio_theme") || localStorage.getItem("qh_portfolio_theme");
+  const langBtn = document.getElementById("langBtn");
 
-  if (savedTheme === "dark") {
-    document.body.classList.add("dark");
-    if (themeBtn) themeBtn.textContent = "Giao Diện 🌙";
+  function applyLanguage(lang) {
+    currentLang = lang === "en" ? "en" : "vi";
+    localStorage.setItem("cbs_portfolio_lang", currentLang);
+    document.documentElement.lang = currentLang;
+    document.title = t("pageTitle");
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      const val = t(key);
+      if (val) el.textContent = val;
+    });
+
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-html");
+      const val = t(key);
+      if (val) el.innerHTML = val;
+    });
+
+    if (langBtn) {
+      langBtn.textContent = t("langBtnText");
+      langBtn.setAttribute("title", t("langBtnTitle"));
+    }
+
+    if (modalCloseBtn) modalCloseBtn.setAttribute("aria-label", t("modalCloseAria"));
+    if (modalPrevBtn) modalPrevBtn.setAttribute("aria-label", t("modalPrevAria"));
+    if (modalNextBtn) modalNextBtn.setAttribute("aria-label", t("modalNextAria"));
+
+    renderCbsModules();
+    buildCategoryFilters();
+    renderProjects();
   }
 
-  if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-      document.body.classList.toggle("dark");
-      const isDark = document.body.classList.contains("dark");
-      themeBtn.textContent = isDark ? "Giao Diện 🌙" : "Giao Diện ☀️";
-      localStorage.setItem("cbs_portfolio_theme", isDark ? "dark" : "light");
+  if (langBtn) {
+    langBtn.addEventListener("click", () => {
+      applyLanguage(currentLang === "vi" ? "en" : "vi");
     });
   }
 
@@ -530,6 +725,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     const yearSpan = document.getElementById("year");
     if (yearSpan) yearSpan.textContent = new Date().getFullYear();
+    applyLanguage(currentLang);
     loadData();
   });
 })();

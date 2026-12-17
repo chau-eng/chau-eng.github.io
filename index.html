@@ -18,14 +18,14 @@
       </a>
 
       <nav class="nav">
-        <a href="#about">Giới thiệu</a>
-        <a href="#tools">Phần mềm CBS</a>
-        <a href="#projects">Dự án công trình</a>
-        <a href="#contact">Liên hệ</a>
+        <a href="#about" data-i18n="navAbout">Giới thiệu</a>
+        <a href="#tools" data-i18n="navTools">Phần mềm CBS</a>
+        <a href="#projects" data-i18n="navProjects">Dự án công trình</a>
+        <a href="#contact" data-i18n="navContact">Liên hệ</a>
       </nav>
 
       <div class="topbar-actions">
-        <button class="btn ghost btn-sm" id="themeBtn" type="button" title="Chuyển chế độ Sáng / Tối">Giao Diện ☀️</button>
+        <button class="btn ghost btn-sm lang-btn" id="langBtn" type="button" title="Switch to English">🌐 English</button>
       </div>
     </div>
   </header>
@@ -35,24 +35,24 @@
     <!-- Hero Section: Giới thiệu bản thân -->
     <section id="about" class="hero">
       <div class="hero-content">
-        <h1>Xin chào, mình là <span class="accent">Bá Châu</span></h1>
-        <p class="hero-subtitle">
+        <h1 data-i18n-html="heroGreeting">Xin chào, mình là <span class="accent">Bá Châu</span></h1>
+        <p class="hero-subtitle" data-i18n-html="heroSubtitle">
           Kỹ sư Thiết kế Kết cấu chuyên nghiệp & Nhà phát triển công cụ tự động hóa tính toán xây dựng <strong>CBS</strong>.
         </p>
 
         <div class="profile-card">
           <ul class="profile-list">
-            <li>🏛️ <strong>Đơn vị công tác:</strong> Kỹ sư kết cấu tại TWT Viet Nam</li>
-            <li>🎓 <strong>Học vấn:</strong> Trường Đại Học Kiến Trúc TP. Hồ Chí Minh</li>
-            <li>💻 <strong>Thế mạnh lập trình:</strong> Python</li>
-            <li>⚡ <strong>Chuyên môn:</strong> Nhà cao tầng, nhà xưởng kết cấu thép, Giải pháp tự động hóa thiết kế kết cấu.</li>
+            <li data-i18n-html="profileWorkplace">🏛️ <strong>Đơn vị công tác:</strong> Kỹ sư kết cấu tại TWT Viet Nam</li>
+            <li data-i18n-html="profileEducation">🎓 <strong>Học vấn:</strong> Trường Đại Học Kiến Trúc TP. Hồ Chí Minh</li>
+            <li data-i18n-html="profileProgramming">💻 <strong>Thế mạnh lập trình:</strong> Python</li>
+            <li data-i18n-html="profileExpertise">⚡ <strong>Chuyên môn:</strong> Nhà cao tầng, nhà xưởng kết cấu thép, Giải pháp tự động hóa thiết kế kết cấu.</li>
           </ul>
         </div>
 
         <div class="hero-actions">
-          <a href="#tools" class="btn primary">Khám phá phần mềm CBS ↓</a>
-          <a href="#projects" class="btn ghost">Xem dự án công trình</a>
-          <a href="https://zalo.me/0856957594" target="_blank" rel="noreferrer" class="btn zalo-btn">Chat Zalo: 0856957594</a>
+          <a href="#tools" class="btn primary" data-i18n="btnExploreCbs">Khám phá phần mềm CBS ↓</a>
+          <a href="#projects" class="btn ghost" data-i18n="btnViewProjects">Xem dự án công trình</a>
+          <a href="https://zalo.me/0856957594" target="_blank" rel="noreferrer" class="btn zalo-btn" data-i18n="btnZaloHero">Chat Zalo: 0856957594</a>
         </div>
       </div>
 
@@ -67,9 +67,9 @@
     <section id="tools" class="section">
       <div class="section-header">
         <div>
-          <span class="section-tag">Bộ Công Cụ Tự Động Hóa</span>
-          <h2>Phần mềm CBS & Video Hướng Dẫn</h2>
-          <p class="sub">Giải pháp toàn diện tối ưu hóa quy trình thiết kế, trích xuất dữ liệu mô hình và tính toán cốt thép theo TCVN.</p>
+          <span class="section-tag" data-i18n="toolsTag">Bộ Công Cụ Tự Động Hóa</span>
+          <h2 data-i18n="toolsTitle">Phần mềm CBS & Video Hướng Dẫn</h2>
+          <p class="sub" data-i18n="toolsSub">Giải pháp toàn diện tối ưu hóa quy trình thiết kế, trích xuất dữ liệu mô hình và tính toán cốt thép theo TCVN.</p>
         </div>
       </div>
 
@@ -77,9 +77,9 @@
       <div id="cbsSubfeatures" class="cbs-subfeatures-box">
         <div class="subsection-header">
           <div class="subsection-title">
-            <h3>Video Hướng Dẫn Từng Chức Năng Con</h3>
+            <h3 data-i18n="cbsSubTitle">Video Hướng Dẫn Từng Chức Năng Con</h3>
           </div>
-          <p class="sub">Mỗi chức năng con đi kèm video demo chi tiết nhúng trực tiếp từ YouTube.</p>
+          <p class="sub" data-i18n="cbsSubDesc">Mỗi chức năng con đi kèm video demo chi tiết nhúng trực tiếp từ YouTube.</p>
         </div>
 
         <div id="cbsModulesGrid" class="cbs-modules-grid">
@@ -92,9 +92,9 @@
     <section id="projects" class="section">
       <div class="section-header">
         <div>
-          <span class="section-tag">Kinh Nghiệm Thực Tế</span>
-          <h2>Dự án & Công trình đã thực hiện</h2>
-          <p class="sub">Các công trình thiết kế và kiểm định kết cấu thực tế đã thực hiện.</p>
+          <span class="section-tag" data-i18n="projectsTag">Kinh Nghiệm Thực Tế</span>
+          <h2 data-i18n="projectsTitle">Dự án & Công trình đã thực hiện</h2>
+          <p class="sub" data-i18n="projectsSub">Các công trình thiết kế và kiểm định kết cấu thực tế đã thực hiện.</p>
         </div>
       </div>
 
@@ -112,9 +112,9 @@
     <!-- Section 3: THÔNG TIN LIÊN HỆ -->
     <section id="contact" class="section contact-section">
       <div class="section-header text-center">
-        <span class="section-tag">Kết Nối & Hợp Tác</span>
-        <h2>Thông tin liên hệ</h2>
-        <p class="sub">Rất hân hạnh được kết nối, trao đổi chuyên môn về kết cấu hoặc hợp tác phát triển công cụ kỹ thuật.</p>
+        <span class="section-tag" data-i18n="contactTag">Kết Nối & Hợp Tác</span>
+        <h2 data-i18n="contactTitle">Thông tin liên hệ</h2>
+        <p class="sub" data-i18n="contactSub">Rất hân hạnh được kết nối, trao đổi chuyên môn về kết cấu hoặc hợp tác phát triển công cụ kỹ thuật.</p>
       </div>
 
       <div class="contact-grid">
@@ -122,30 +122,30 @@
           <div class="contact-icon">💬</div>
           <h3>Zalo / Mobile</h3>
           <p>0856957594</p>
-          <span class="link-label">Nhắn tin Zalo ngay →</span>
+          <span class="link-label" data-i18n="contactZaloCta">Nhắn tin Zalo ngay →</span>
         </a>
 
         <a href="mailto:huynhlebachau@gmail.com" class="contact-card">
           <div class="contact-icon">✉️</div>
           <h3>Email</h3>
           <p>huynhlebachau@gmail.com</p>
-          <span class="link-label">Gửi thư điện tử →</span>
+          <span class="link-label" data-i18n="contactEmailCta">Gửi thư điện tử →</span>
         </a>
 
         <div class="contact-card">
           <div class="contact-icon">📍</div>
-          <h3>Địa bàn làm việc</h3>
-          <p>TP. Hồ Chí Minh & Toàn quốc</p>
-          <span class="link-label">Thiết kế & Kiểm định</span>
+          <h3 data-i18n="contactLocationTitle">Địa bàn làm việc</h3>
+          <p data-i18n="contactLocationVal">TP. Hồ Chí Minh & Toàn quốc</p>
+          <span class="link-label" data-i18n="contactLocationCta">Thiết kế & Kiểm định</span>
         </div>
 
         <a href="https://zalo.me/0856957594" target="_blank" rel="noreferrer" class="contact-card contact-qr-card">
           <div class="contact-qr-wrap">
             <img src="images/qr_author.jpg" alt="Mã QR Zalo Huỳnh Lê Bá Châu" class="contact-qr-img" />
           </div>
-          <h3>QR Zalo</h3>
-          <p>Quét mã kết nối nhanh</p>
-          <span class="link-label">Mở Zalo trực tiếp →</span>
+          <h3 data-i18n="contactQrTitle">QR Zalo</h3>
+          <p data-i18n="contactQrDesc">Quét mã kết nối nhanh</p>
+          <span class="link-label" data-i18n="contactQrCta">Mở Zalo trực tiếp →</span>
         </a>
       </div>
     </section>
@@ -153,9 +153,9 @@
     <!-- Footer -->
     <footer class="footer">
       <div class="row">
-        <div>© <span id="year"></span> <strong>Huỳnh Lê Bá Châu</strong>. All rights reserved.</div>
+        <div>© <span id="year"></span> <strong data-i18n="footerName">Huỳnh Lê Bá Châu</strong>. All rights reserved.</div>
         <div class="footer-links">
-          <a href="#about">Lên đầu trang ↑</a>
+          <a href="#about" data-i18n="footerBackTop">Lên đầu trang ↑</a>
         </div>
       </div>
     </footer>
@@ -191,17 +191,17 @@
         <h2 id="modalTitle">Tên công trình</h2>
 
         <div class="modal-specs">
-          <div><strong>📍 Địa điểm:</strong> <span id="modalLocation"></span></div>
-          <div><strong>📏 Quy mô / Diện tích:</strong> <span id="modalArea"></span></div>
+          <div><strong data-i18n="modalLocationLabel">📍 Địa điểm:</strong> <span id="modalLocation"></span></div>
+          <div><strong data-i18n="modalAreaLabel">📏 Quy mô / Diện tích:</strong> <span id="modalArea"></span></div>
         </div>
 
         <div class="modal-desc-box">
-          <h4>Chi tiết công việc & giải pháp kết cấu:</h4>
+          <h4 data-i18n="modalDescTitle">Chi tiết công việc & giải pháp kết cấu:</h4>
           <p id="modalDesc"></p>
         </div>
 
         <div class="modal-actions">
-          <a href="https://zalo.me/0856957594" target="_blank" rel="noreferrer" class="btn primary">Trao đổi về dự án này qua Zalo →</a>
+          <a href="https://zalo.me/0856957594" target="_blank" rel="noreferrer" class="btn primary" data-i18n="modalZaloCta">Trao đổi về dự án này qua Zalo →</a>
         </div>
       </div>
     </div>
